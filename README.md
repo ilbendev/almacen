@@ -2,7 +2,7 @@
 
 App web para controlar el stock del almacén de la tienda: qué hay, cuánto queda y qué hay que reponer. Funciona sin conexión, guarda los datos en el propio móvil y se instala en la pantalla de inicio como PWA.
 
-**App:** https://ilyas212121.github.io/almacen/
+**App:** https://ilbendev.github.io/almacen/
 
 > **In English:** an offline-first PWA to manage the stock of a small shop's storeroom: live barcode scanning with the phone camera, six languages including right-to-left Arabic, product photos, restock list and movement history. React, TypeScript and IndexedDB (no backend), with tests and CI/CD to GitHub Pages.
 
@@ -29,7 +29,7 @@ App web para controlar el stock del almacén de la tienda: qué hay, cuánto que
 
 ## Tecnología
 
-Misma base que [Diario](https://github.com/Ilyas212121/diario):
+Misma base que [Diario](https://github.com/ilbendev/diario):
 
 | Pieza   | Elección                     | Motivo                                                                     |
 | ------- | ---------------------------- | -------------------------------------------------------------------------- |
@@ -95,6 +95,6 @@ src/
 
 **Ilyas Benbraitit Karim**, estudiante de Desarrollo de Aplicaciones Web (2º DAW). Busco empresa para hacer las prácticas.
 
-- GitHub: [@Ilyas212121](https://github.com/Ilyas212121)
+- GitHub: [@ilbendev](https://github.com/ilbendev)
 
 Proyecto desarrollado con ayuda de herramientas de inteligencia artificial.
