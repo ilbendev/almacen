@@ -1,0 +1,150 @@
+import { useState, type SyntheticEvent } from 'react'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { useToast } from '../../components/Toast'
+import type { Category } from '../../lib/types'
+import { useInventory } from '../inventory/InventoryProvider'
+import { DuplicateCategoryError } from '../inventory/errors'
+
+export function CategoriesManager() {
+  const { categories, products, addCategory, renameCategory, deleteCategory } = useInventory()
+  const toast = useToast()
+  const [name, setName] = useState('')
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
+  const [deleting, setDeleting] = useState<Category | null>(null)
+
+  const fail = (err: unknown) => {
+    toast(err instanceof DuplicateCategoryError ? err.message : 'No se pudo guardar.')
+  }
+
+  async function add(e: SyntheticEvent) {
+    e.preventDefault()
+    if (!name.trim()) return
+    try {
+      await addCategory(name)
+      setName('')
+    } catch (err) {
+      fail(err)
+    }
+  }
+
+  async function rename(e: SyntheticEvent) {
+    e.preventDefault()
+    if (!editing?.name.trim()) return
+    try {
+      await renameCategory(editing.id, editing.name)
+      setEditing(null)
+    } catch (err) {
+      fail(err)
+    }
+  }
+
+  const inUse = (id: string) => products.filter((p) => p.categoryId === id).length
+
+  return (
+    <section aria-labelledby="cat-title">
+      <h2 id="cat-title" className="display mt-6 mb-2 text-lg tracking-wide text-muted">
+        Categorías
+      </h2>
+      <form onSubmit={(e) => void add(e)} className="mb-2 grid grid-cols-[1fr_auto] gap-2">
+        <label htmlFor="new-category" className="sr-only">
+          Nueva categoría
+        </label>
+        <input
+          id="new-category"
+          className="field-input"
+          placeholder="Nueva categoría"
+          autoComplete="off"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value)
+          }}
+        />
+        <button type="submit" className="btn">
+          Añadir
+        </button>
+      </form>
+      {categories.length === 0 ? (
+        <p className="hint">Todavía no hay categorías.</p>
+      ) : (
+        <ul className="m-0 list-none rounded-xl border border-line bg-surface px-3 py-1">
+          {[...categories]
+            .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+            .map((c) => (
+              <li key={c.id} className="border-b border-line py-2 last:border-b-0">
+                {editing?.id === c.id ? (
+                  <form
+                    onSubmit={(e) => void rename(e)}
+                    className="grid grid-cols-[1fr_auto_auto] gap-2"
+                  >
+                    <label htmlFor={`rename-${c.id}`} className="sr-only">
+                      Nombre de la categoría
+                    </label>
+                    <input
+                      id={`rename-${c.id}`}
+                      className="field-input"
+                      value={editing.name}
+                      onChange={(e) => {
+                        setEditing({ id: c.id, name: e.target.value })
+                      }}
+                    />
+                    <button type="submit" className="btn">
+                      Guardar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sec"
+                      onClick={() => {
+                        setEditing(null)
+                      }}
+                    >
+                      Cancelar
+                    </button>
+                  </form>
+                ) : (
+                  <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
+                    <span className="[overflow-wrap:anywhere]">
+                      {c.name} <span className="text-xs text-muted">({inUse(c.id)})</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-sec"
+                      aria-label={`Renombrar ${c.name}`}
+                      onClick={() => {
+                        setEditing({ id: c.id, name: c.name })
+                      }}
+                    >
+                      Renombrar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      aria-label={`Borrar ${c.name}`}
+                      onClick={() => {
+                        setDeleting(c)
+                      }}
+                    >
+                      Borrar
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+        </ul>
+      )}
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Borrar categoría"
+        text={`Se borrará "${deleting?.name ?? ''}". Sus productos se quedan sin categoría.`}
+        confirmLabel="Borrar"
+        onCancel={() => {
+          setDeleting(null)
+        }}
+        onConfirm={() => {
+          const target = deleting
+          setDeleting(null)
+          if (target) void deleteCategory(target.id)
+        }}
+      />
+    </section>
+  )
+}

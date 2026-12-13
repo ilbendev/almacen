@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #18202e;
+  --muted: #5d6676;
+  --line: #dde1e7;
+  --accent: #2457c5;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6edfb;
+  --ok: #1b7f47;
+  --ok-soft: #e3f3ea;
+  --low: #a85f00;
+  --low-soft: #fbefdc;
+  --out: #c3352b;
+  --out-soft: #fbe5e3;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0f141c;
+  --surface: #18202b;
+  --ink: #e8ecf2;
+  --muted: #98a2b3;
+  --line: #2a3442;
+  --accent: #6f9bff;
+  --accent-ink: #0b1020;
+  --accent-soft: #1d2a45;
+  --ok: #4cc584;
+  --ok-soft: #163324;
+  --low: #f0a73a;
+  --low-soft: #3a2a12;
+  --out: #ff7a6e;
+  --out-soft: #3d1d1b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-low: var(--low);
+  --color-low-soft: var(--low-soft);
+  --color-out: var(--out);
+  --color-out-soft: var(--out-soft);
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+dialog {
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(10 14 22 / 0.5);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-accent px-4 py-2.5 font-semibold text-accent-ink disabled:opacity-50;
+  }
+  .btn-sec {
+    @apply border border-line bg-surface text-ink;
+  }
+  .btn-danger {
+    @apply border border-out bg-transparent text-out;
+  }
+  .field-input {
+    @apply min-h-[46px] w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-ink;
+  }
+  .label {
+    @apply mb-1 block text-[13px] font-semibold;
+  }
+  .hint {
+    @apply mt-1 text-xs text-muted;
+  }
+  .display {
+    @apply font-display font-bold uppercase;
+  }
+}
