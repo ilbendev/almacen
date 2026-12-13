@@ -1,3 +1,4 @@
+import { t, type MessageKey } from '../../i18n'
 import type {
   Category,
   Movement,
@@ -29,7 +30,7 @@ function blobToBase64(blob: Blob): Promise<string> {
       resolve(result.slice(result.indexOf(',') + 1))
     }
     reader.onerror = () => {
-      reject(new BackupError('No se pudo leer una foto.'))
+      reject(new BackupError(t('error.photoRead')))
     }
     reader.readAsDataURL(blob)
   })
@@ -73,9 +74,8 @@ const MOVEMENT_TYPES: readonly string[] = [
   'alta',
 ] satisfies MovementType[]
 
-function list(value: unknown, what: string): Obj[] {
-  if (!Array.isArray(value) || !value.every(isObj))
-    throw new BackupError(`La copia no es válida: ${what}.`)
+function list(value: unknown, error: MessageKey): Obj[] {
+  if (!Array.isArray(value) || !value.every(isObj)) throw new BackupError(t(error))
   return value
 }
 
@@ -94,7 +94,7 @@ function product(o: Obj): Product {
     !(o.categoryId === null || isStr(o.categoryId)) ||
     !(o.photoId === null || isStr(o.photoId))
   ) {
-    throw new BackupError('La copia no es válida: hay un producto con datos incorrectos.')
+    throw new BackupError(t('error.badProduct'))
   }
   return {
     id: o.id,
@@ -113,8 +113,7 @@ function product(o: Obj): Product {
 }
 
 function category(o: Obj): Category {
-  if (!isStr(o.id) || !isStr(o.name))
-    throw new BackupError('La copia no es válida: categoría incorrecta.')
+  if (!isStr(o.id) || !isStr(o.name)) throw new BackupError(t('error.badCategory'))
   return { id: o.id, name: o.name }
 }
 
@@ -131,7 +130,7 @@ function movement(o: Obj): Movement {
     !isStr(o.note) ||
     !isNum(o.at)
   ) {
-    throw new BackupError('La copia no es válida: hay un movimiento con datos incorrectos.')
+    throw new BackupError(t('error.badMovement'))
   }
   return {
     id: o.id,
@@ -148,12 +147,12 @@ function movement(o: Obj): Movement {
 
 function photo(o: Obj): PhotoRecord {
   if (!isStr(o.id) || !isStr(o.type) || !isStr(o.data)) {
-    throw new BackupError('La copia no es válida: foto incorrecta.')
+    throw new BackupError(t('error.badPhoto'))
   }
   try {
     return { id: o.id, blob: base64ToBlob(o.data, o.type) }
   } catch {
-    throw new BackupError('La copia no es válida: una foto está dañada.')
+    throw new BackupError(t('error.damagedPhoto'))
   }
 }
 
@@ -163,20 +162,17 @@ export function parseBackup(text: string): Snapshot {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new BackupError('El archivo no es una copia de seguridad.')
+    throw new BackupError(t('error.notBackup'))
   }
-  if (!isObj(raw) || raw.app !== 'almacen')
-    throw new BackupError('El archivo no es una copia de Almacén.')
+  if (!isObj(raw) || raw.app !== 'almacen') throw new BackupError(t('error.notAlmacen'))
   if (!isNum(raw.version) || raw.version > BACKUP_VERSION) {
-    throw new BackupError(
-      'La copia es de una versión más nueva de la app. Actualiza e inténtalo otra vez.',
-    )
+    throw new BackupError(t('error.newerBackup'))
   }
   const snapshot: Snapshot = {
-    products: list(raw.products, 'productos').map(product),
-    categories: list(raw.categories, 'categorías').map(category),
-    movements: list(raw.movements, 'movimientos').map(movement),
-    photos: list(raw.photos, 'fotos').map(photo),
+    products: list(raw.products, 'error.invalidProducts').map(product),
+    categories: list(raw.categories, 'error.invalidCategories').map(category),
+    movements: list(raw.movements, 'error.invalidMovements').map(movement),
+    photos: list(raw.photos, 'error.invalidPhotos').map(photo),
   }
   return snapshot
 }

@@ -99,3 +99,18 @@ describe('App', () => {
     })
   })
 })
+
+describe('Ajustes', () => {
+  it('se abre como panel y se cierra con su botón', async () => {
+    const user = userEvent.setup()
+    render(<App repo={new MemoryRepository()} />)
+    await user.click(await screen.findByRole('button', { name: 'Ajustes' }))
+
+    const panel = screen.getByRole('dialog', { name: 'Ajustes' })
+    expect(within(panel).getByText('Apariencia')).toBeInTheDocument()
+    expect(within(panel).getByRole('button', { name: 'Guardar copia' })).toBeInTheDocument()
+
+    await user.click(within(panel).getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('dialog', { name: 'Ajustes' })).not.toBeInTheDocument()
+  })
+})

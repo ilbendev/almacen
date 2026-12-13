@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { t, useLanguage } from '../i18n'
+import { useCallback, useMemo, useState } from 'react'
+import { PlusIcon, ScanIcon } from '../components/icons'
 import { ToastProvider, useToast } from '../components/Toast'
 import { InventoryProvider, useInventory } from '../features/inventory/InventoryProvider'
 import { MovementsScreen } from '../features/movements/MovementsScreen'
@@ -8,9 +10,10 @@ import { ProductForm } from '../features/products/ProductForm'
 import { ProductSheet } from '../features/products/ProductSheet'
 import { RestockScreen } from '../features/restock/RestockScreen'
 import { ScannerDialog } from '../features/scanner/ScannerDialog'
-import { SettingsScreen } from '../features/settings/SettingsScreen'
+import { SettingsSheet } from '../features/settings/SettingsSheet'
 import type { Repository } from '../lib/repository'
 import { restockList } from '../lib/stock'
+import { Header } from './Header'
 import { Nav, type View } from './Nav'
 
 type SheetState =
@@ -29,11 +32,17 @@ export function App({ repo, debounceMs }: { repo: Repository; debounceMs?: numbe
 }
 
 function Shell() {
+  // Al cambiar de idioma se vuelve a pintar toda la aplicación.
+  useLanguage()
   const { products, quantityOf, status } = useInventory()
   const toast = useToast()
   const [view, setView] = useState<View>('inv')
   const [sheet, setSheet] = useState<SheetState | null>(null)
   const [scanner, setScanner] = useState(false)
+  const [settings, setSettings] = useState(false)
+  const closeSettings = useCallback(() => {
+    setSettings(false)
+  }, [])
   // Modo escaneo continuo: se mantiene mientras se encadenan productos.
   const [scanCount, setScanCount] = useState<number | null>(null)
 
@@ -54,10 +63,10 @@ function Shell() {
     const found = products.find((p) => p.barcode === code)
     if (found) {
       setSheet({ type: 'ficha', id: found.id })
-      toast(`Encontrado: ${found.name}`)
+      toast(t('scan.found', { name: found.name }))
     } else {
       setSheet({ type: 'form', id: null, barcode: code, unknownCode: code })
-      toast('Código nuevo: crea el producto')
+      toast(t('scan.newCode'))
     }
   }
 
@@ -68,6 +77,13 @@ function Shell() {
 
   return (
     <div className="mx-auto flex h-full max-w-[640px] flex-col">
+      <Header
+        settingsOpen={settings}
+        onSettings={() => {
+          setSettings(true)
+        }}
+      />
+
       {view === 'inv' && (
         <InventoryScreen
           onOpen={openFicha}
@@ -79,17 +95,36 @@ function Shell() {
       )}
       {view === 'rep' && <RestockScreen onOpen={openFicha} />}
       {view === 'mov' && <MovementsScreen />}
-      {view === 'set' && <SettingsScreen />}
 
-      <Nav
-        view={view}
-        restockCount={restockCount}
-        onView={setView}
-        onScan={() => {
-          setScanCount((c) => c ?? 0)
-          setScanner(true)
-        }}
-      />
+      {view === 'inv' && (
+        <div className="fixed end-[max(1rem,calc(50%-304px))] bottom-[calc(env(safe-area-inset-bottom)+78px)] z-[6] flex gap-2">
+          <button
+            type="button"
+            className="btn btn-sec min-h-14 px-5 shadow-lg"
+            onClick={() => {
+              setScanCount(null)
+              setSheet({ type: 'form', id: null })
+            }}
+          >
+            <PlusIcon /> {t('inv.new')}
+          </button>
+          <button
+            type="button"
+            aria-label={t('inv.scanLabel')}
+            className="btn min-h-14 px-5 shadow-lg"
+            onClick={() => {
+              setScanCount((c) => c ?? 0)
+              setScanner(true)
+            }}
+          >
+            <ScanIcon size={22} /> {t('inv.scan')}
+          </button>
+        </div>
+      )}
+
+      <Nav view={view} restockCount={restockCount} onView={setView} />
+
+      {settings && <SettingsSheet onClose={closeSettings} />}
 
       {status === 'ready' && sheet?.type === 'ficha' && (
         <ProductSheet
@@ -109,7 +144,7 @@ function Shell() {
                   },
                   onEnd: () => {
                     endScan()
-                    toast('Escaneo terminado')
+                    toast(t('scan.finished'))
                   },
                 }
           }

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { Dialog } from './Dialog'
 
 interface Props {
@@ -19,7 +20,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel, onConfirm, onCa
           {confirmLabel}
         </button>
         <button type="button" className="btn btn-sec" onClick={onCancel}>
-          Cancelar
+          {t('common.cancel')}
         </button>
       </div>
     </Dialog>

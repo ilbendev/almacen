@@ -1,3 +1,4 @@
+import { t, intlLocale } from '../../i18n'
 import { useState, type SyntheticEvent } from 'react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
@@ -13,7 +14,7 @@ export function CategoriesManager() {
   const [deleting, setDeleting] = useState<Category | null>(null)
 
   const fail = (err: unknown) => {
-    toast(err instanceof DuplicateCategoryError ? err.message : 'No se pudo guardar.')
+    toast(err instanceof DuplicateCategoryError ? err.message : t('common.saveFailed'))
   }
 
   async function add(e: SyntheticEvent) {
@@ -42,17 +43,17 @@ export function CategoriesManager() {
 
   return (
     <section aria-labelledby="cat-title">
-      <h2 id="cat-title" className="display mt-6 mb-2 text-lg tracking-wide text-muted">
-        Categorías
+      <h2 id="cat-title" className="m-0 mt-7 mb-2 text-lg font-semibold text-ink">
+        {t('inv.categories')}
       </h2>
       <form onSubmit={(e) => void add(e)} className="mb-2 grid grid-cols-[1fr_auto] gap-2">
-        <label htmlFor="new-category" className="sr-only">
-          Nueva categoría
+        <label htmlFor="new-category" className="label col-span-2 mb-0">
+          {t('cat.new')}
         </label>
         <input
           id="new-category"
           className="field-input"
-          placeholder="Nueva categoría"
+          placeholder={t('form.categoryPlaceholder')}
           autoComplete="off"
           value={name}
           onChange={(e) => {
@@ -60,15 +61,15 @@ export function CategoriesManager() {
           }}
         />
         <button type="submit" className="btn">
-          Añadir
+          {t('common.add')}
         </button>
       </form>
       {categories.length === 0 ? (
-        <p className="hint">Todavía no hay categorías.</p>
+        <p className="hint">{t('cat.empty')}</p>
       ) : (
         <ul className="m-0 list-none rounded-xl border border-line bg-surface px-3 py-1">
           {[...categories]
-            .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+            .sort((a, b) => a.name.localeCompare(b.name, intlLocale()))
             .map((c) => (
               <li key={c.id} className="border-b border-line py-2 last:border-b-0">
                 {editing?.id === c.id ? (
@@ -77,7 +78,7 @@ export function CategoriesManager() {
                     className="grid grid-cols-[1fr_auto_auto] gap-2"
                   >
                     <label htmlFor={`rename-${c.id}`} className="sr-only">
-                      Nombre de la categoría
+                      {t('cat.name')}
                     </label>
                     <input
                       id={`rename-${c.id}`}
@@ -88,7 +89,7 @@ export function CategoriesManager() {
                       }}
                     />
                     <button type="submit" className="btn">
-                      Guardar
+                      {t('common.save')}
                     </button>
                     <button
                       type="button"
@@ -97,7 +98,7 @@ export function CategoriesManager() {
                         setEditing(null)
                       }}
                     >
-                      Cancelar
+                      {t('common.cancel')}
                     </button>
                   </form>
                 ) : (
@@ -108,22 +109,22 @@ export function CategoriesManager() {
                     <button
                       type="button"
                       className="btn btn-sec"
-                      aria-label={`Renombrar ${c.name}`}
+                      aria-label={t('cat.renameLabel', { name: c.name })}
                       onClick={() => {
                         setEditing({ id: c.id, name: c.name })
                       }}
                     >
-                      Renombrar
+                      {t('cat.rename')}
                     </button>
                     <button
                       type="button"
                       className="btn btn-danger"
-                      aria-label={`Borrar ${c.name}`}
+                      aria-label={t('cat.deleteLabel', { name: c.name })}
                       onClick={() => {
                         setDeleting(c)
                       }}
                     >
-                      Borrar
+                      {t('common.delete')}
                     </button>
                   </div>
                 )}
@@ -131,11 +132,12 @@ export function CategoriesManager() {
             ))}
         </ul>
       )}
+      <p className="hint mt-3">{t('cat.deleteHint')}</p>
       <ConfirmDialog
         open={deleting !== null}
-        title="Borrar categoría"
-        text={`Se borrará "${deleting?.name ?? ''}". Sus productos se quedan sin categoría.`}
-        confirmLabel="Borrar"
+        title={t('cat.deleteTitle')}
+        text={t('cat.deleteText', { name: deleting?.name ?? '' })}
+        confirmLabel={t('common.delete')}
         onCancel={() => {
           setDeleting(null)
         }}

@@ -1,4 +1,4 @@
-import { STATUS_LABEL } from '../lib/stock'
+import { t } from '../i18n'
 import type { StockStatus } from '../lib/types'
 
 const COLORS: Record<StockStatus, string> = {
@@ -13,7 +13,7 @@ export function StatusPill({ status }: { status: StockStatus }) {
     <span
       className={`mt-0.5 inline-block rounded-full px-[7px] py-0.5 text-[11px] font-semibold ${COLORS[status]}`}
     >
-      {STATUS_LABEL[status]}
+      {t(`status.${status}`)}
     </span>
   )
 }

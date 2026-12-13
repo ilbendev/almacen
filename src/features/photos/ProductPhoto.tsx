@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { initials } from '../../lib/format'
 import type { Product } from '../../lib/types'
 import { usePhotoUrl } from './usePhotoUrl'
@@ -20,7 +21,7 @@ export function ProductPhoto({ product, variant = 'thumb' }: Props) {
       {url ? (
         <img
           src={url}
-          alt={variant === 'large' ? `Foto de ${product.name}` : ''}
+          alt={variant === 'large' ? t('photo.alt', { name: product.name }) : ''}
           className="size-full object-cover"
         />
       ) : (

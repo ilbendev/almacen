@@ -4,7 +4,7 @@ App web para controlar el stock del almacén de la tienda: qué hay, cuánto que
 
 **App:** https://ilyas212121.github.io/almacen/
 
-> **In English:** an offline-first PWA to manage the stock of a small shop's storeroom: live barcode scanning with the phone camera, product photos, restock list and movement history. React, TypeScript and IndexedDB (no backend), with tests and CI/CD to GitHub Pages.
+> **In English:** an offline-first PWA to manage the stock of a small shop's storeroom: live barcode scanning with the phone camera, six languages including right-to-left Arabic, product photos, restock list and movement history. React, TypeScript and IndexedDB (no backend), with tests and CI/CD to GitHub Pages.
 
 ## Capturas
 
@@ -14,6 +14,7 @@ App web para controlar el stock del almacén de la tienda: qué hay, cuánto que
 
 ## Funcionalidades
 
+- **Seis idiomas** (español, inglés, francés, árabe, italiano y alemán): sigue el del móvil o el que se elija en Ajustes. El árabe se muestra de derecha a izquierda.
 - **Inventario** con buscador (sin distinguir mayúsculas ni acentos), filtros por categoría y por estado: bien, queda poco o agotado.
 - **Lector de códigos de barras en vivo**: apuntas con la cámara, lee el código y se cierra solo. Si el producto existe, abre su ficha; si no, lleva a crearlo con el código ya puesto o permite asignarlo a un producto que ya existe.
 - **Modo escaneo continuo**: tras cada producto, «Escanear siguiente» vuelve a abrir la cámara.
@@ -73,6 +74,7 @@ src/
   app/          pantalla principal y rutas
   components/   UI reutilizable (botones, diálogos, iconos)
   db/           esquema Dexie y elección de repositorios
+  i18n/         traducciones (es.ts es la de origen)
   features/     products, movements, categories, photos, scanner,
                 inventory (estado), restock, backup, settings
   lib/          utilidades y capa de repositorios
@@ -80,6 +82,7 @@ src/
 
 ## Decisiones técnicas
 
+- **Traducciones sin librerías.** Un diccionario por idioma tipado contra el español: si falta una clave no compila, y un test comprueba que las variables coinciden. Los datos guardados no cambian con el idioma.
 - **Patrón repositorio**, como en Diario: la interfaz `Repository` separa la app del almacenamiento, con implementaciones en IndexedDB y en memoria que pasan los mismos tests de contrato.
 - **Cada cambio de stock deja un movimiento.** `InventoryProvider` es el único sitio que cambia cantidades, y siempre apunta el movimiento con la cantidad resultante.
 - **Toques agrupados.** Pulsar + cinco veces seguidas guarda un único «+5» tras una pausa corta, en lugar de cinco movimientos.

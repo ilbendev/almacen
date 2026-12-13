@@ -21,3 +21,10 @@ if (!('showModal' in HTMLDialogElement.prototype)) {
     },
   })
 }
+
+import { beforeEach } from 'vitest'
+import { setPreference } from './i18n'
+
+beforeEach(() => {
+  setPreference('es')
+})

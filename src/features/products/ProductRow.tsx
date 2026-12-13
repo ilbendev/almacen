@@ -1,3 +1,4 @@
+import { unitLabel } from '../../i18n'
 import { StatusPill } from '../../components/StatusPill'
 import { formatQty } from '../../lib/format'
 import { stockStatus } from '../../lib/stock'
@@ -19,7 +20,7 @@ export function ProductRow({ product, quantity, subtitle, onOpen }: Props) {
     <button
       type="button"
       onClick={onOpen}
-      className={`relative grid w-full cursor-pointer grid-cols-[52px_1fr_auto] items-center gap-3 overflow-hidden rounded-xl border border-line bg-surface py-2 pr-2.5 pl-2 text-left before:absolute before:inset-y-0 before:left-0 before:w-1 before:content-[''] ${BAR[status]}`}
+      className={`relative grid w-full cursor-pointer grid-cols-[52px_1fr_auto] items-center gap-3 overflow-hidden rounded-xl border border-line bg-surface py-2 pr-2.5 pl-2 text-start before:absolute before:inset-y-0 before:start-0 before:w-1 before:content-[''] ${BAR[status]}`}
     >
       <ProductPhoto product={product} />
       <div className="min-w-0">
@@ -28,9 +29,9 @@ export function ProductRow({ product, quantity, subtitle, onOpen }: Props) {
           {subtitle || ' '}
         </div>
       </div>
-      <div className="text-right">
+      <div className="text-end">
         <b className="display block text-[26px] leading-none tabular-nums">{formatQty(quantity)}</b>
-        <span className="text-[11.5px] text-muted">{product.unit}</span>
+        <span className="text-[11.5px] text-muted">{unitLabel(product.unit)}</span>
         <br />
         <StatusPill status={status} />
       </div>

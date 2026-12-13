@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useRef, useState } from 'react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
@@ -6,7 +7,7 @@ import { useInventory } from '../inventory/InventoryProvider'
 import { BackupError, parseBackup, serializeBackup } from './backup'
 
 export function BackupPanel() {
-  const { repo, restore } = useInventory()
+  const { repo, restore, products } = useInventory()
   const toast = useToast()
   const file = useRef<HTMLInputElement>(null)
   const [incoming, setIncoming] = useState<Snapshot | null>(null)
@@ -20,9 +21,9 @@ export function BackupPanel() {
       a.download = `almacen-${new Date().toISOString().slice(0, 10)}.json`
       a.click()
       URL.revokeObjectURL(url)
-      toast('Copia guardada')
+      toast(t('backup.saved'))
     } catch {
-      toast('No se pudo crear la copia.')
+      toast(t('backup.saveFailed'))
     }
   }
 
@@ -31,39 +32,38 @@ export function BackupPanel() {
     try {
       setIncoming(parseBackup(await f.text()))
     } catch (err) {
-      toast(err instanceof BackupError ? err.message : 'No se pudo leer el archivo.', 4000)
+      toast(err instanceof BackupError ? err.message : t('backup.readFailed'), 4000)
     }
   }
 
   return (
     <section aria-labelledby="backup-title">
-      <h2 id="backup-title" className="display mt-6 mb-2 text-lg tracking-wide text-muted">
-        Copia de seguridad
+      <h2 id="backup-title" className="m-0 mt-7 mb-2 text-lg font-semibold text-ink">
+        {t('backup.title')}
       </h2>
-      <p className="hint mt-0 mb-2">
-        Guarda productos, movimientos y fotos en un archivo. Al importar se sustituye todo lo que
-        hay ahora.
-      </p>
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" className="btn btn-sec" onClick={() => void download()}>
-          Exportar copia
-        </button>
-        <button
-          type="button"
-          className="btn btn-sec"
-          onClick={() => {
-            file.current?.click()
-          }}
-        >
-          Importar copia
-        </button>
-      </div>
+      <h3 className="m-0 mb-1 text-base font-semibold">{t('backup.saveTitle')}</h3>
+      <p className="hint mt-0 mb-3">{t('backup.saveText', { n: products.length })}</p>
+      <button type="button" className="btn" onClick={() => void download()}>
+        {t('backup.saveTitle')}
+      </button>
+      <h3 className="m-0 mt-5 mb-1 text-base font-semibold">{t('backup.restoreTitle')}</h3>
+      <p className="hint mt-0 mb-3">{t('backup.restoreText')}</p>
+      <button
+        type="button"
+        className="btn btn-sec"
+        onClick={() => {
+          file.current?.click()
+        }}
+      >
+        {t('backup.choose')}
+      </button>
+      <p className="hint mt-5">{t('backup.note')}</p>
       <input
         ref={file}
         type="file"
         accept="application/json,.json"
         className="sr-only"
-        aria-label="Archivo de copia de seguridad"
+        aria-label={t('backup.file')}
         tabIndex={-1}
         onChange={(e) => {
           void pick(e.target.files?.[0])
@@ -72,9 +72,9 @@ export function BackupPanel() {
       />
       <ConfirmDialog
         open={incoming !== null}
-        title="Importar copia"
-        text={`Se sustituirá el inventario actual por la copia (${incoming?.products.length ?? 0} productos). No se puede deshacer.`}
-        confirmLabel="Importar"
+        title={t('backup.restoreTitle')}
+        text={t('backup.confirmText', { n: incoming?.products.length ?? 0 })}
+        confirmLabel={t('backup.restore')}
         onCancel={() => {
           setIncoming(null)
         }}
@@ -84,10 +84,10 @@ export function BackupPanel() {
           if (snapshot) {
             void restore(snapshot).then(
               () => {
-                toast('Copia importada')
+                toast(t('backup.restored'))
               },
               () => {
-                toast('No se pudo importar la copia.')
+                toast(t('backup.restoreFailed'))
               },
             )
           }

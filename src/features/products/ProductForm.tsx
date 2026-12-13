@@ -1,8 +1,9 @@
+import { t, unitLabel, intlLocale } from '../../i18n'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { CameraIcon, ScanIcon } from '../../components/icons'
 import { Sheet } from '../../components/Sheet'
 import { useToast } from '../../components/Toast'
-import { formatQty, parseNumber } from '../../lib/format'
+import { parseNumber } from '../../lib/format'
 import { UNITS } from '../../lib/stock'
 import type { Product } from '../../lib/types'
 import { useInventory, type PhotoChange } from '../inventory/InventoryProvider'
@@ -71,7 +72,7 @@ export function ProductForm(props: Props) {
     try {
       choosePhoto(await resizePhoto(file))
     } catch {
-      toast('No se pudo abrir la foto.')
+      toast(t('form.photoError'))
     }
   }
 
@@ -80,7 +81,7 @@ export function ProductForm(props: Props) {
     if (!name.trim()) {
       setNameError(true)
       document.getElementById('f-name')?.focus()
-      toast('Ponle un nombre al producto.')
+      toast(t('form.nameRequired'))
       return
     }
     setSaving(true)
@@ -88,7 +89,8 @@ export function ProductForm(props: Props) {
       let catId: string | null = categoryId || null
       if (newCategory.trim()) {
         const found = categories.find(
-          (c) => c.name.localeCompare(newCategory.trim(), 'es', { sensitivity: 'base' }) === 0,
+          (c) =>
+            c.name.localeCompare(newCategory.trim(), intlLocale(), { sensitivity: 'base' }) === 0,
         )
         catId = found ? found.id : (await addCategory(newCategory)).id
       }
@@ -106,28 +108,27 @@ export function ProductForm(props: Props) {
         },
         photo,
       )
-      toast(existing ? 'Cambios guardados' : 'Producto añadido')
+      toast(existing ? t('form.saved') : t('form.added'))
       props.onSaved(saved)
     } catch (err) {
       setSaving(false)
       if (err instanceof DuplicateBarcodeError || err instanceof DuplicateCategoryError)
         toast(err.message)
-      else toast('No se pudo guardar. Inténtalo de nuevo.')
+      else toast(t('form.retry'))
     }
   }
 
   return (
-    <Sheet open title={existing ? 'Editar producto' : 'Nuevo producto'} onBack={props.onBack}>
+    <Sheet open title={existing ? t('sheet.edit') : t('form.newTitle')} onBack={props.onBack}>
       {props.unknownCode && !existing && (
         <p className="mb-3 rounded-[10px] bg-low-soft px-3 py-2.5 text-[13.5px] text-low">
-          No hay ningún producto con el código{' '}
-          <span className="font-mono">{props.unknownCode}</span>. Créalo aquí o{' '}
+          {t('form.unknown', { code: props.unknownCode })}{' '}
           <button
             type="button"
             className="cursor-pointer font-semibold underline"
             onClick={props.onAssignInstead}
           >
-            asígnalo a uno que ya existe
+            {t('form.assignExisting')}
           </button>
           .
         </p>
@@ -136,14 +137,14 @@ export function ProductForm(props: Props) {
         <div className="grid grid-cols-[110px_1fr] items-center gap-3">
           <div className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent">
             {shownPhoto ? (
-              <img src={shownPhoto} alt="Foto del producto" className="size-full object-cover" />
+              <img src={shownPhoto} alt={t('form.photoAlt')} className="size-full object-cover" />
             ) : (
               <CameraIcon />
             )}
           </div>
           <div className="flex flex-col gap-2">
             <label className="btn btn-sec cursor-pointer">
-              Hacer foto
+              {t('form.takePhoto')}
               <input
                 type="file"
                 accept="image/*"
@@ -156,7 +157,7 @@ export function ProductForm(props: Props) {
               />
             </label>
             <label className="btn btn-sec cursor-pointer">
-              Elegir de la galería
+              {t('form.gallery')}
               <input
                 type="file"
                 accept="image/*"
@@ -175,7 +176,7 @@ export function ProductForm(props: Props) {
                   choosePhoto(null)
                 }}
               >
-                Quitar foto
+                {t('form.removePhoto')}
               </button>
             )}
           </div>
@@ -183,14 +184,14 @@ export function ProductForm(props: Props) {
 
         <div>
           <label className="label" htmlFor="f-name">
-            Nombre *
+            {t('form.name')}
           </label>
           <input
             id="f-name"
             className="field-input"
             required
             aria-invalid={nameError}
-            placeholder="Ej.: Agua mineral 1,5 L"
+            placeholder={t('form.namePlaceholder')}
             autoComplete="off"
             value={name}
             onChange={(e) => {
@@ -202,14 +203,14 @@ export function ProductForm(props: Props) {
 
         <div>
           <label className="label" htmlFor="f-barcode">
-            Código de barras
+            {t('sheet.barcode')}
           </label>
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <input
               id="f-barcode"
               className="field-input"
               inputMode="numeric"
-              placeholder="Escanéalo o escríbelo"
+              placeholder={t('form.barcodePlaceholder')}
               autoComplete="off"
               value={barcode}
               onChange={(e) => {
@@ -219,7 +220,7 @@ export function ProductForm(props: Props) {
             <button
               type="button"
               className="btn btn-sec"
-              aria-label="Escanear código"
+              aria-label={t('form.scanCode')}
               onClick={() => {
                 setScanning(true)
               }}
@@ -232,7 +233,7 @@ export function ProductForm(props: Props) {
         <div className="grid grid-cols-2 gap-2.5">
           <div>
             <label className="label" htmlFor="f-qty">
-              {existing ? 'Cantidad actual' : 'Cantidad inicial'}
+              {existing ? t('form.currentQty') : t('form.initialQty')}
             </label>
             <input
               id="f-qty"
@@ -250,7 +251,7 @@ export function ProductForm(props: Props) {
           </div>
           <div>
             <label className="label" htmlFor="f-unit">
-              Unidad
+              {t('form.unit')}
             </label>
             <select
               id="f-unit"
@@ -261,7 +262,9 @@ export function ProductForm(props: Props) {
               }}
             >
               {units.map((u) => (
-                <option key={u}>{u}</option>
+                <option key={u} value={u}>
+                  {unitLabel(u)}
+                </option>
               ))}
             </select>
           </div>
@@ -269,7 +272,7 @@ export function ProductForm(props: Props) {
 
         <div>
           <label className="label" htmlFor="f-min">
-            Avisar cuando queden
+            {t('form.alertAt')}
           </label>
           <input
             id="f-min"
@@ -278,22 +281,19 @@ export function ProductForm(props: Props) {
             inputMode="decimal"
             min="0"
             step="any"
-            placeholder="Ej.: 5 (déjalo vacío para no avisar)"
+            placeholder={t('form.alertPlaceholder')}
             value={minStock}
             onChange={(e) => {
               setMinStock(e.target.value)
             }}
           />
-          <p className="hint">
-            Con esa cantidad o menos aparecerá en «Por reponer»
-            {minStock ? ` (hasta ${formatQty(parseNumber(minStock))} ${unit}).` : '.'}
-          </p>
+          <p className="hint">{t('form.alertHint')}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
             <label className="label" htmlFor="f-cat">
-              Categoría
+              {t('sheet.category')}
             </label>
             <select
               id="f-cat"
@@ -303,7 +303,7 @@ export function ProductForm(props: Props) {
                 setCategoryId(e.target.value)
               }}
             >
-              <option value="">Sin categoría</option>
+              <option value="">{t('form.noCategory')}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -313,12 +313,12 @@ export function ProductForm(props: Props) {
           </div>
           <div>
             <label className="label" htmlFor="f-loc">
-              Ubicación
+              {t('sheet.location')}
             </label>
             <input
               id="f-loc"
               className="field-input"
-              placeholder="Ej.: Estantería 2"
+              placeholder={t('form.locationPlaceholder')}
               autoComplete="off"
               value={location}
               onChange={(e) => {
@@ -329,12 +329,12 @@ export function ProductForm(props: Props) {
         </div>
         <div>
           <label className="label" htmlFor="f-newcat">
-            …o crea una categoría nueva
+            {t('form.newCategory')}
           </label>
           <input
             id="f-newcat"
             className="field-input"
-            placeholder="Ej.: Bebidas"
+            placeholder={t('form.categoryPlaceholder')}
             autoComplete="off"
             value={newCategory}
             onChange={(e) => {
@@ -345,12 +345,12 @@ export function ProductForm(props: Props) {
 
         <div>
           <label className="label" htmlFor="f-notes">
-            Notas
+            {t('sheet.notes')}
           </label>
           <textarea
             id="f-notes"
             className="field-input min-h-[76px] resize-y"
-            placeholder="Proveedor, caducidad, lo que quieras recordar"
+            placeholder={t('form.notesPlaceholder')}
             value={notes}
             onChange={(e) => {
               setNotes(e.target.value)
@@ -359,7 +359,7 @@ export function ProductForm(props: Props) {
         </div>
 
         <button type="submit" className="btn w-full" disabled={saving}>
-          {saving ? 'Guardando…' : existing ? 'Guardar cambios' : 'Añadir producto'}
+          {saving ? t('form.saving') : existing ? t('form.saveChanges') : t('inv.addProduct')}
         </button>
         {existing && (
           <button
@@ -369,12 +369,12 @@ export function ProductForm(props: Props) {
               setConfirmDelete(true)
             }}
           >
-            Eliminar producto
+            {t('delete.title')}
           </button>
         )}
         {props.onSkip && !existing && (
           <button type="button" className="btn btn-sec w-full" onClick={props.onSkip}>
-            No crearlo y escanear otro
+            {t('form.skip')}
           </button>
         )}
       </form>
@@ -387,7 +387,7 @@ export function ProductForm(props: Props) {
         onCode={(code) => {
           setBarcode(code)
           setScanning(false)
-          toast(`Código leído: ${code}`)
+          toast(t('form.codeRead', { code }))
         }}
       />
       {existing && (
@@ -400,7 +400,7 @@ export function ProductForm(props: Props) {
           onConfirm={() => {
             setConfirmDelete(false)
             void deleteProduct(existing.id).then(() => {
-              toast('Producto eliminado')
+              toast(t('delete.done'))
               props.onDeleted()
             })
           }}

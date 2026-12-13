@@ -1,3 +1,4 @@
+import { t, tn, unitLabel } from '../../i18n'
 import { useState, type ReactNode } from 'react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EditIcon, ScanIcon } from '../../components/icons'
@@ -33,13 +34,19 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
     if (!product) return
     const n = parseNumber(custom)
     if (!(n > 0)) {
-      toast('Escribe una cantidad mayor que 0.')
+      toast(t('sheet.qtyPositive'))
       return
     }
     setCustom('')
     const real = await moveBy(product.id, n * sign)
-    if (real === 0) toast('No hay stock suficiente.')
-    else toast(`${real > 0 ? '+' : '−'}${formatQty(Math.abs(real))} ${product.unit} guardado`)
+    if (real === 0) toast(t('sheet.noStock'))
+    else
+      toast(
+        t('sheet.saved', {
+          qty: `${real > 0 ? '+' : '−'}${formatQty(Math.abs(real))}`,
+          unit: unitLabel(product.unit),
+        }),
+      )
   }
 
   const fact = (label: string, value: ReactNode, wide = false) => (
@@ -60,7 +67,7 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
         <button
           type="button"
           onClick={onEdit}
-          aria-label="Editar producto"
+          aria-label={t('sheet.edit')}
           className="grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink"
         >
           <EditIcon />
@@ -70,14 +77,14 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
         scanMode && (
           <>
             <button type="button" className="btn min-h-[54px] text-base" onClick={scanMode.onNext}>
-              <ScanIcon size={22} /> Escanear siguiente
+              <ScanIcon size={22} /> {t('sheet.next')}
             </button>
             <button
               type="button"
               className="btn btn-sec min-h-[54px] text-base"
               onClick={scanMode.onEnd}
             >
-              Terminar
+              {t('sheet.finish')}
             </button>
           </>
         )
@@ -86,7 +93,7 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
       {scanMode && (
         <p className="mb-3 flex items-center gap-2 rounded-[10px] bg-accent-soft px-3 py-2 text-[13.5px] font-semibold text-accent">
           <span className="size-2 rounded-full bg-accent" />
-          Modo escaneo · {scanMode.count} escaneado{scanMode.count === 1 ? '' : 's'}
+          {tn('sheet.scanMode', scanMode.count)}
         </p>
       )}
       {product.photoId && <ProductPhoto product={product} variant="large" />}
@@ -94,7 +101,7 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
         <div className="grid grid-cols-[72px_1fr_72px] items-center gap-2.5">
           <button
             type="button"
-            aria-label="Quitar uno"
+            aria-label={t('sheet.removeOne')}
             onClick={() => {
               bump(product.id, -1)
             }}
@@ -106,13 +113,13 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
             <b className="display block text-[54px] leading-none tabular-nums">
               {formatQty(quantity)}
             </b>
-            <span className="text-[13px] text-muted">{product.unit}</span>
+            <span className="text-[13px] text-muted">{unitLabel(product.unit)}</span>
             <br />
             <StatusPill status={status} />
           </div>
           <button
             type="button"
-            aria-label="Añadir uno"
+            aria-label={t('sheet.addOne')}
             onClick={() => {
               bump(product.id, 1)
             }}
@@ -123,7 +130,7 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
         </div>
         <div className="mt-3 grid grid-cols-[1fr_auto_auto] gap-2">
           <label htmlFor="custom-qty" className="sr-only">
-            Otra cantidad
+            {t('sheet.otherQty')}
           </label>
           <input
             id="custom-qty"
@@ -132,29 +139,31 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
             inputMode="decimal"
             min="0"
             step="any"
-            placeholder="Otra cantidad"
+            placeholder={t('sheet.otherQty')}
             value={custom}
             onChange={(e) => {
               setCustom(e.target.value)
             }}
           />
           <button type="button" className="btn btn-sec" onClick={() => void submitCustom(1)}>
-            Entra
+            {t('sheet.in')}
           </button>
           <button type="button" className="btn btn-sec" onClick={() => void submitCustom(-1)}>
-            Sale
+            {t('sheet.out')}
           </button>
         </div>
       </div>
       <div className="mt-3.5 grid grid-cols-2 gap-2">
-        {fact('Categoría', category ?? '—')}
-        {fact('Ubicación', product.location || '—')}
+        {fact(t('sheet.category'), category ?? '—')}
+        {fact(t('sheet.location'), product.location || '—')}
         {fact(
-          'Stock mínimo',
-          product.minStock ? `${formatQty(product.minStock)} ${product.unit}` : 'Sin aviso',
+          t('sheet.minStock'),
+          product.minStock
+            ? `${formatQty(product.minStock)} ${unitLabel(product.unit)}`
+            : t('sheet.noAlert'),
         )}
         {fact(
-          'Código de barras',
+          t('sheet.barcode'),
           product.barcode ? (
             <span className="rounded-md bg-bg px-1.5 py-0.5 font-mono text-sm">
               {product.barcode}
@@ -163,13 +172,15 @@ export function ProductSheet({ productId, onBack, onEdit, scanMode }: Props) {
             '—'
           ),
         )}
-        {product.notes && fact('Notas', product.notes, true)}
+        {product.notes && fact(t('sheet.notes'), product.notes, true)}
       </div>
-      <h3 className="display mt-[22px] mb-2 text-lg tracking-wide text-muted">Historial</h3>
+      <h3 className="display mt-[22px] mb-2 text-lg tracking-wide text-muted">
+        {t('sheet.history')}
+      </h3>
       {history.length ? (
         <MovementList movements={history} showName={false} />
       ) : (
-        <p className="hint">Todavía no hay movimientos de este producto.</p>
+        <p className="hint">{t('sheet.noHistory')}</p>
       )}
     </Sheet>
   )
@@ -189,9 +200,9 @@ export function DeleteProductDialog({
   return (
     <ConfirmDialog
       open={open}
-      title="Eliminar producto"
-      text={`Se borrará "${name}" del inventario. Su historial de movimientos se conserva.`}
-      confirmLabel="Eliminar"
+      title={t('delete.title')}
+      text={t('delete.text', { name })}
+      confirmLabel={t('delete.confirm')}
       onConfirm={onConfirm}
       onCancel={onCancel}
     />

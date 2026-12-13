@@ -1,3 +1,4 @@
+import { intlLocale, t, unitLabel } from '../i18n'
 import { formatQty, normalize } from './format'
 import type { Product, StockStatus } from './types'
 
@@ -11,12 +12,6 @@ export const UNITS = [
   'litros',
   'metros',
 ]
-
-export const STATUS_LABEL: Record<StockStatus, string> = {
-  ok: 'Bien',
-  low: 'Queda poco',
-  out: 'Agotado',
-}
 
 export function stockStatus(quantity: number, minStock: number): StockStatus {
   if (quantity <= 0) return 'out'
@@ -62,14 +57,19 @@ export function restockList(
     .sort(
       (a, b) =>
         Number(b.status === 'out') - Number(a.status === 'out') ||
-        a.product.name.localeCompare(b.product.name, 'es'),
+        a.product.name.localeCompare(b.product.name, intlLocale()),
     )
 }
 
 export function restockText(lines: RestockLine[]): string {
   const rows = lines.map((l) => {
-    const order = l.suggested ? ` (pedir unas ${formatQty(l.suggested)})` : ''
-    return `- ${l.product.name}: quedan ${formatQty(l.quantity)} ${l.product.unit}${order}`
+    const order = l.suggested ? ` (${t('restock.order', { qty: formatQty(l.suggested) })})` : ''
+    const line = t('restock.listLine', {
+      name: l.product.name,
+      qty: formatQty(l.quantity),
+      unit: unitLabel(l.product.unit),
+    })
+    return line + order
   })
-  return ['Pedido para el almacén:', ...rows].join('\n')
+  return [t('restock.listTitle'), ...rows].join('\n')
 }

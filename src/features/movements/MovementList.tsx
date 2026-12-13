@@ -1,12 +1,7 @@
+import { t } from '../../i18n'
 import { dayLabel, formatQty, timeLabel } from '../../lib/format'
 import type { Movement } from '../../lib/types'
 
-const LABEL: Record<Movement['type'], string> = {
-  entrada: 'Entrada',
-  salida: 'Salida',
-  ajuste: 'Ajuste',
-  alta: 'Alta',
-}
 const SIGN: Record<Movement['type'], string> = { entrada: '+', alta: '+', salida: '−', ajuste: '=' }
 const ICON: Record<Movement['type'], string> = {
   entrada: 'bg-ok-soft text-ok',
@@ -26,20 +21,20 @@ export function MovementRow({ movement: m, showName }: { movement: Movement; sho
       </span>
       <div className="min-w-0">
         <b className="font-semibold [overflow-wrap:anywhere]">
-          {showName ? m.productName : LABEL[m.type]}
+          {showName ? m.productName : t(`mov.${m.type}`)}
         </b>
         <span className="block text-[12.5px] text-muted">
-          {showName ? `${LABEL[m.type]} · ` : ''}
+          {showName ? `${t(`mov.${m.type}`)} · ` : ''}
           {timeLabel(m.at)}
-          {m.note ? ` · ${m.note}` : ''}
+          {m.note ? ` · ${m.note === 'producto nuevo' ? t('mov.newProduct') : m.note}` : ''}
         </span>
       </div>
-      <div className="display text-right text-xl tabular-nums">
+      <div className="display text-end text-xl tabular-nums">
         {m.type === 'ajuste'
           ? formatQty(m.resultingQuantity)
           : `${SIGN[m.type]}${formatQty(m.amount)}`}
         <span className="block font-sans text-[11.5px] font-normal text-muted">
-          quedan {formatQty(m.resultingQuantity)}
+          {t('mov.remaining', { qty: formatQty(m.resultingQuantity) })}
         </span>
       </div>
     </li>

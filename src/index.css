@@ -11,6 +11,9 @@
   --accent: #2457c5;
   --accent-ink: #ffffff;
   --accent-soft: #e6edfb;
+  --primary: #1d4ed8;
+  --line-strong: #c3cad5;
+  --field: #eef0f4;
   --ok: #1b7f47;
   --ok-soft: #e3f3ea;
   --low: #a85f00;
@@ -21,14 +24,17 @@
 }
 
 .dark {
-  --bg: #0f141c;
-  --surface: #18202b;
-  --ink: #e8ecf2;
-  --muted: #98a2b3;
-  --line: #2a3442;
-  --accent: #6f9bff;
+  --bg: #030617;
+  --surface: #0f172a;
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --line-strong: #334155;
+  --field: #1e293b;
+  --accent: #60a5fa;
   --accent-ink: #0b1020;
-  --accent-soft: #1d2a45;
+  --accent-soft: #172554;
+  --primary: #005bd3;
   --ok: #4cc584;
   --ok-soft: #163324;
   --low: #f0a73a;
@@ -47,14 +53,17 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-line-strong: var(--line-strong);
+  --color-field: var(--field);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-low: var(--low);
   --color-low-soft: var(--low-soft);
   --color-out: var(--out);
   --color-out-soft: var(--out-soft);
-  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 html,
@@ -92,16 +101,16 @@ dialog::backdrop {
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-accent px-4 py-2.5 font-semibold text-accent-ink disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-primary px-4 py-2.5 font-semibold text-white disabled:opacity-50;
   }
   .btn-sec {
-    @apply border border-line bg-surface text-ink;
+    @apply border border-line-strong bg-surface text-ink;
   }
   .btn-danger {
     @apply border border-out bg-transparent text-out;
   }
   .field-input {
-    @apply min-h-[46px] w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-ink;
+    @apply min-h-[46px] w-full rounded-xl border border-line-strong bg-field px-3 py-2.5 text-ink;
   }
   .label {
     @apply mb-1 block text-[13px] font-semibold;
@@ -110,6 +119,6 @@ dialog::backdrop {
     @apply mt-1 text-xs text-muted;
   }
   .display {
-    @apply font-display font-bold uppercase;
+    @apply font-display font-bold;
   }
 }

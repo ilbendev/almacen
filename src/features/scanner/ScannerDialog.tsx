@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { decodeFrame, decodeImageFile } from './decode'
@@ -75,7 +76,7 @@ export function ScannerDialog({ open, onCode, onClose }: Props) {
         void loop()
       } catch {
         setCamera('unavailable')
-        setMessage('No se pudo abrir la cámara. Puedes leer el código de una foto o escribirlo.')
+        setMessage(t('scan.noCamera'))
       }
     })()
 
@@ -93,19 +94,19 @@ export function ScannerDialog({ open, onCode, onClose }: Props) {
 
   async function onFile(file: File | undefined) {
     if (!file) return
-    setMessage('Leyendo código…')
+    setMessage(t('scan.reading'))
     const code = await decodeImageFile(file).catch(() => null)
     if (code) {
       handled.current = true
       onCode(code)
     } else {
-      setMessage('No se pudo leer. Haz la foto más cerca, con buena luz y el código recto.')
+      setMessage(t('scan.unreadable'))
     }
   }
 
   return (
-    <Dialog open={open} onClose={onClose} label="Escanear código de barras">
-      <h2 className="display m-0 mb-1.5 text-[22px]">Escanear código</h2>
+    <Dialog open={open} onClose={onClose} label={t('inv.scanLabel')}>
+      <h2 className="display m-0 mb-1.5 text-[22px]">{t('scan.title')}</h2>
       <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-xl bg-black">
         <video ref={video} muted playsInline className="size-full object-cover" />
         {camera === 'live' && (
@@ -113,12 +114,12 @@ export function ScannerDialog({ open, onCode, onClose }: Props) {
         )}
         {camera === 'starting' && (
           <p className="absolute inset-0 grid place-items-center text-sm text-white">
-            Abriendo cámara…
+            {t('scan.opening')}
           </p>
         )}
       </div>
       <p className="m-0 mb-3 min-h-5 text-sm text-muted" role="status">
-        {message || (camera === 'live' ? 'Apunta al código de barras.' : '')}
+        {message || (camera === 'live' ? t('scan.aim') : '')}
       </p>
       <form
         className="mb-3 grid grid-cols-[1fr_auto] gap-2"
@@ -132,26 +133,26 @@ export function ScannerDialog({ open, onCode, onClose }: Props) {
         }}
       >
         <label htmlFor="manual-code" className="sr-only">
-          Escribir el código
+          {t('scan.type')}
         </label>
         <input
           id="manual-code"
           className="field-input"
           inputMode="numeric"
           autoComplete="off"
-          placeholder="Escribir el código"
+          placeholder={t('scan.type')}
           value={manual}
           onChange={(e) => {
             setManual(e.target.value)
           }}
         />
         <button type="submit" className="btn btn-sec">
-          Buscar
+          {t('scan.search')}
         </button>
       </form>
       <div className="flex flex-col gap-2">
         <label className="btn btn-sec cursor-pointer">
-          Leer de una foto
+          {t('scan.fromPhoto')}
           <input
             type="file"
             accept="image/*"
@@ -164,7 +165,7 @@ export function ScannerDialog({ open, onCode, onClose }: Props) {
           />
         </label>
         <button type="button" className="btn btn-sec" onClick={onClose}>
-          Cancelar
+          {t('common.cancel')}
         </button>
       </div>
     </Dialog>

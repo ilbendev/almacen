@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { ReactNode } from 'react'
 import { Dialog } from './Dialog'
 import { BackIcon } from './icons'
@@ -18,8 +19,8 @@ export function Sheet({ open, title, onBack, action, footer, children }: Props) 
         <button
           type="button"
           onClick={onBack}
-          aria-label="Volver"
-          className="grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink"
+          aria-label={t('common.back')}
+          className="grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink rtl:rotate-180"
         >
           <BackIcon />
         </button>
